@@ -1,0 +1,13 @@
+import { Router } from "express";
+import * as events from "../controllers/event.controller";
+import * as bookings from "../controllers/booking.controller";
+import { requireAdmin } from "../middleware/auth";
+import { validId } from "../middleware/http";
+export const eventsRouter = Router();
+eventsRouter.get("/", events.list);
+eventsRouter.get("/search", events.search);
+eventsRouter.post("/", requireAdmin, events.create);
+eventsRouter.put("/:id", requireAdmin, validId, events.update);
+eventsRouter.delete("/:id", requireAdmin, validId, events.remove);
+eventsRouter.post("/:id/add-seats", requireAdmin, validId, events.addSeats);
+eventsRouter.post("/:id/book", validId, bookings.book);
