@@ -43,3 +43,18 @@ test('deleting an event preserves its cancelled booking history',async()=>{
  expect(history.body[0].event.name).toBe(event.name);
  expect((await request(app).get('/api/events').set(as(member))).body).toHaveLength(0);
 });
+test('rejects duplicate event codes on update and enforces seat administration',async()=>{
+ const first=await request(app).post('/api/events').set(as(admin)).send(event);
+ const second=await request(app).post('/api/events').set(as(admin)).send({...event,code:'OTHER'});
+ expect((await request(app).put(`/api/events/${second.body._id}`).set(as(admin)).send({code:event.code})).status).toBe(409);
+ expect((await request(app).post(`/api/events/${first.body._id}/add-seats`).set(as(member)).send({seats:2})).status).toBe(403);
+ expect((await request(app).post(`/api/events/${first.body._id}/add-seats`).set(as(admin)).send({seats:-1})).status).toBe(400);
+ expect((await request(app).post(`/api/events/${first.body._id}/add-seats`).set(as(admin)).send({seats:2})).body.seatsAvailable).toBe(7);
+});
+test('past events cannot be booked or cancelled',async()=>{
+ const made=await request(app).post('/api/events').set(as(admin)).send(event);
+ const booked=await request(app).post(`/api/events/${made.body._id}/book`).set(as(member)).send({tickets:1});
+ await request(app).put(`/api/events/${made.body._id}`).set(as(admin)).send({date:new Date(Date.now()-10000).toISOString()});
+ expect((await request(app).post(`/api/events/${made.body._id}/book`).set(as(member)).send({tickets:1})).status).toBe(400);
+ expect((await request(app).post(`/api/bookings/${booked.body._id}/cancel`).set(as(member))).status).toBe(400);
+});
