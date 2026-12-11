@@ -1,0 +1,19 @@
+
+> backend@1.0.0 coverage
+> jest --runInBand --coverage --silent
+
+PASS tests/events.test.ts (5.408 s)
+PASS tests/auth.test.ts
+-----------|---------|----------|---------|---------|-----------------------------
+File       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s           
+-----------|---------|----------|---------|---------|-----------------------------
+All files  |   89.82 |     65.3 |   95.83 |   90.79 |                             
+ app.ts    |   88.88 |    81.81 |   85.71 |   88.63 | 17,61,67,78-79              
+ events.ts |   89.56 |    60.52 |     100 |   91.07 | 50,80-83,93,106,117,138,237 
+ models.ts |     100 |      100 |     100 |     100 |                             
+-----------|---------|----------|---------|---------|-----------------------------
+
+Test Suites: 2 passed, 2 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        7.624 s
