@@ -34,3 +34,12 @@ test('concurrent bookings cannot oversell',async()=>{
  expect(attempts.filter(r=>r.status===201)).toHaveLength(1);
  expect((await request(app).get('/api/events').set(as(member))).body[0].seatsAvailable).toBe(0);
 });
+test('deleting an event preserves its cancelled booking history',async()=>{
+ const made=await request(app).post('/api/events').set(as(admin)).send(event);
+ const booking=await request(app).post(`/api/events/${made.body._id}/book`).set(as(member)).send({tickets:1});
+ await request(app).post(`/api/bookings/${booking.body._id}/cancel`).set(as(member));
+ expect((await request(app).delete(`/api/events/${made.body._id}`).set(as(admin))).status).toBe(200);
+ const history=await request(app).get('/api/bookings/me').set(as(member));
+ expect(history.body[0].event.name).toBe(event.name);
+ expect((await request(app).get('/api/events').set(as(member))).body).toHaveLength(0);
+});
