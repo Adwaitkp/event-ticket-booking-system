@@ -2,6 +2,12 @@
 
 A React and Express application for discovering events, booking tickets and administering events. The API uses MongoDB, Mongoose, JWT and TypeScript. Booking and cancellation use MongoDB transactions; the capacity decrement is conditional and atomic. Event deletion is a soft delete and is refused while confirmed bookings exist, preserving booking history. Event codes remain reserved after deletion.
 
+## Project structure
+
+The backend is organised by responsibility under `backend/src`: `routes/` maps URLs, `controllers/` validates HTTP requests and returns responses, `services/` contains application and transaction logic, `models/` defines MongoDB documents, and `middleware/` handles authentication and errors. `app.ts` wires those pieces together.
+
+The frontend uses `pages/` for authentication, event discovery, bookings and administration; `components/` for reusable interface elements; `services/` for API access; and `types/` for shared data types. `App.tsx` holds the session and page navigation.
+
 ## Requirements
 
 - Node.js 20 or newer and npm.

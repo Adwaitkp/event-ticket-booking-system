@@ -2,18 +2,38 @@
 > backend@1.0.0 coverage
 > jest --runInBand --coverage --silent
 
-PASS tests/events.test.ts (5.408 s)
+PASS tests/events.test.ts (5.269 s)
 PASS tests/auth.test.ts
------------|---------|----------|---------|---------|-----------------------------
-File       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s           
------------|---------|----------|---------|---------|-----------------------------
-All files  |   89.82 |     65.3 |   95.83 |   90.79 |                             
- app.ts    |   88.88 |    81.81 |   85.71 |   88.63 | 17,61,67,78-79              
- events.ts |   89.56 |    60.52 |     100 |   91.07 | 50,80-83,93,106,117,138,237 
- models.ts |     100 |      100 |     100 |     100 |                             
------------|---------|----------|---------|---------|-----------------------------
+------------------------|---------|----------|---------|---------|-------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------------|---------|----------|---------|---------|-------------------
+All files               |   92.18 |    60.97 |     100 |   94.78 |                   
+ src                    |     100 |      100 |     100 |     100 |                   
+  app.ts                |     100 |      100 |     100 |     100 |                   
+  models.ts             |     100 |      100 |     100 |     100 |                   
+ src/controllers        |   94.33 |     62.5 |     100 |   94.33 |                   
+  auth.controller.ts    |   93.33 |       50 |     100 |   93.33 | 27                
+  booking.controller.ts |     100 |      100 |     100 |     100 |                   
+  event.controller.ts   |    92.3 |       60 |     100 |    92.3 | 24,30             
+ src/middleware         |   88.57 |    66.66 |     100 |   90.62 |                   
+  auth.ts               |   94.73 |    66.66 |     100 |     100 | 16                
+  http.ts               |   81.25 |    66.66 |     100 |      80 | 6,25-26           
+ src/models             |     100 |      100 |     100 |     100 |                   
+  booking.model.ts      |     100 |      100 |     100 |     100 |                   
+  event.model.ts        |     100 |      100 |     100 |     100 |                   
+  user.model.ts         |     100 |      100 |     100 |     100 |                   
+ src/routes             |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts        |     100 |      100 |     100 |     100 |                   
+  booking.routes.ts     |     100 |      100 |     100 |     100 |                   
+  event.routes.ts       |     100 |      100 |     100 |     100 |                   
+ src/services           |   88.23 |    59.25 |     100 |   93.68 |                   
+  auth.service.ts       |   89.47 |       80 |     100 |   94.11 | 9                 
+  booking.service.ts    |   97.14 |    66.66 |     100 |     100 | 30-64             
+  errors.ts             |     100 |      100 |     100 |     100 |                   
+  event.service.ts      |      80 |    46.15 |     100 |    87.8 | 23-25,34,75       
+------------------------|---------|----------|---------|---------|-------------------
 
 Test Suites: 2 passed, 2 total
 Tests:       8 passed, 8 total
 Snapshots:   0 total
-Time:        7.624 s
+Time:        7.323 s, estimated 8 s
