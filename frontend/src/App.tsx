@@ -1,12 +1,55 @@
-import { useState, type FormEvent } from 'react';
-import './App.css';
-import Dashboard from './Dashboard';
-type User = { id: string; name: string; role: string };
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+import { useState } from "react";
+import Header from "./components/Header";
+import Navigation, { type Page } from "./components/Navigation";
+import AuthPage from "./pages/AuthPage";
+import EventsPage from "./pages/EventsPage";
+import BookingsPage from "./pages/BookingsPage";
+import AdminPage from "./pages/AdminPage";
+import { createApi } from "./services/api";
+import type { Session } from "./types";
+import "./App.css";
+
+function savedSession(): Session | null {
+  try {
+    return JSON.parse(localStorage.getItem("session") || "null");
+  } catch {
+    return null;
+  }
+}
 export default function App() {
-  const [session, setSession] = useState<{token:string; user:User} | null>(() => { try { return JSON.parse(localStorage.getItem('session') || 'null'); } catch { return null; } });
-  const [register, setRegister] = useState(false);
-  const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState('');
-  async function submit(e: FormEvent) { e.preventDefault(); setError(''); try { const res = await fetch(`${API}/auth/${register ? 'register' : 'login'}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,email,password}) }); const data = await res.json(); if (!res.ok) throw new Error(data.error); localStorage.setItem('session', JSON.stringify(data)); setSession(data); } catch (err) { setError(err instanceof Error ? err.message : 'Unable to connect'); } }
-  return <main className="shell"><header><a className="brand" href="/">✳ <span>gather.</span></a><span className="tag">GOOD TIMES, GREAT COMPANY</span></header>{session ? <Dashboard token={session.token} user={session.user} logout={() => {localStorage.removeItem('session');setSession(null);}}/> : <section className="auth-layout"><div className="intro"><span className="eyebrow">MAKE ROOM FOR MOMENTS</span><h1>Go where the <em>stories</em> happen.</h1><p>Find your next unforgettable experience, and make it yours.</p></div><form className="panel" onSubmit={submit}><span className="eyebrow">YOUR ALL-ACCESS PASS</span><h2>{register ? 'Join the gathering.' : 'Welcome back.'}</h2><p>{register ? 'Create an account to start booking.' : 'Sign in to find something worth showing up for.'}</p>{register && <label>Name<input required value={name} onChange={e=>setName(e.target.value)} /></label>}<label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>Password<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} /></label>{error && <p className="error" role="alert">{error}</p>}<button type="submit">{register ? 'Create account' : 'Sign in'} <span>↗</span></button><p className="switch">{register ? 'Already have an account?' : 'New around here?'} <button type="button" className="link" onClick={()=>{setRegister(!register);setError('');}}>{register ? 'Sign in' : 'Create an account'}</button></p></form></section>}</main>;
+  const [session, setSession] = useState<Session | null>(savedSession);
+  const [page, setPage] = useState<Page>("events");
+  function login(value: Session) {
+    localStorage.setItem("session", JSON.stringify(value));
+    setSession(value);
+  }
+  function logout() {
+    localStorage.removeItem("session");
+    setSession(null);
+    setPage("events");
+  }
+  const api = session ? createApi(session.token) : null;
+  return (
+    <main className="shell">
+      <Header />
+      {session && api ? (
+        <>
+          <Navigation
+            user={session.user}
+            onNavigate={setPage}
+            onLogout={logout}
+          />
+          {page === "events" ? (
+            <EventsPage call={api} />
+          ) : page === "bookings" ? (
+            <BookingsPage call={api} back={() => setPage("events")} />
+          ) : (
+            <AdminPage call={api} back={() => setPage("events")} />
+          )}
+        </>
+      ) : (
+        <AuthPage onLogin={login} />
+      )}
+    </main>
+  );
 }
