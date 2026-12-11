@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { User } from './models';
+import { authenticate, eventsRouter, bookingsRouter } from './events';
 
 export const app = express();
 app.use(cors());
@@ -25,5 +26,6 @@ app.post('/api/auth/login', async (req, res, next) => { try {
   if (!user || !await bcrypt.compare(parsed.data.password, user.password)) return res.status(401).json({ error: 'Invalid credentials' });
   return res.json({ user: publicUser(user), token: token(user) });
 } catch (err) { next(err); } });
-app.use('/api/events', (req, res, next) => { try { const header = req.headers.authorization; if (!header?.startsWith('Bearer ')) throw new Error(); jwt.verify(header.slice(7), secret()); next(); } catch { res.status(401).json({ error: 'Authentication required' }); } });
-app.use((err: any, _req: Request, res: Response, _next: NextFunction) => { if (err?.code === 11000) return res.status(409).json({ error: 'Email already exists' }); console.error(err); return res.status(500).json({ error: 'Internal server error' }); });
+app.use('/api/events', authenticate, eventsRouter);
+app.use('/api/bookings', authenticate, bookingsRouter);
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => { if (err?.code === 11000) return res.status(409).json({ error: 'Email or event code already exists' }); if(err?.status) return res.status(err.status).json({error:err.message}); console.error(err); return res.status(500).json({ error: 'Internal server error' }); });
