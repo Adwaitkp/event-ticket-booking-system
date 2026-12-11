@@ -2,11 +2,12 @@ import request from 'supertest';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { app } from '../src/app';
+import { User } from '../src/models';
 
 let db: MongoMemoryReplSet;
-beforeAll(async () => { db = await MongoMemoryReplSet.create({ replSet: { count: 1 } }); await mongoose.connect(db.getUri()); });
+beforeAll(async () => { db = await MongoMemoryReplSet.create({ binary: { version: '7.0.14' }, replSet: { count: 1 } }); await mongoose.connect(db.getUri()); await User.init(); });
 afterAll(async () => { await mongoose.disconnect(); await db?.stop(); });
-beforeEach(async () => { await mongoose.connection.dropDatabase(); });
+beforeEach(async () => { await User.deleteMany({}); });
 
 describe('authentication', () => {
   it('registers and logs in with a signed token', async () => {
