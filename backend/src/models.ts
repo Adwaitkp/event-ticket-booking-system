@@ -19,6 +19,7 @@ const eventSchema = new Schema(
     date: { type: Date, required: true },
     price: { type: Number, required: true, min: 0 },
     seatsAvailable: { type: Number, required: true, min: 0 },
+    deleted: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

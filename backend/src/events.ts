@@ -58,14 +58,14 @@ const handler =
 eventsRouter.get(
   "/",
   handler(async (_req, res) =>
-    res.json(await Event.find({ date: { $gt: new Date() } }).sort({ date: 1 })),
+    res.json(await Event.find({ deleted: false, date: { $gt: new Date() } }).sort({ date: 1 })),
   ),
 );
 eventsRouter.get(
   "/search",
   handler(async (req, res) => {
     const q = req.query;
-    const filter: any = { date: { $gt: new Date() } };
+    const filter: any = { deleted: false, date: { $gt: new Date() } };
     for (const key of ["name", "venue", "category"])
       if (typeof q[key] === "string" && q[key])
         filter[key] = {
@@ -115,7 +115,7 @@ eventsRouter.put(
     const p = eventSchema.partial().safeParse(req.body);
     if (!p.success || !Object.keys(p.data).length)
       return res.status(400).json({ error: "Invalid event details" });
-    const event = await Event.findByIdAndUpdate(req.params.id, p.data, {
+    const event = await Event.findOneAndUpdate({ _id: req.params.id, deleted: false }, p.data, {
       new: true,
       runValidators: true,
     });
@@ -129,12 +129,16 @@ eventsRouter.delete(
   admin,
   validId,
   handler(async (req, res) => {
-    if (await Booking.exists({ event: req.params.id, status: "confirmed" }))
-      return res.status(409).json({ error: "Event has confirmed bookings" });
-    const event = await Event.findByIdAndDelete(req.params.id);
-    return event
-      ? res.json({ message: "Event deleted" })
-      : res.status(404).json({ error: "Event not found" });
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const event = await Event.findOneAndUpdate({ _id: req.params.id, deleted: false }, { deleted: true }, { session });
+        if (!event) throw Object.assign(new Error("Event not found"), { status: 404 });
+        if (await Booking.exists({ event: req.params.id, status: "confirmed" }).session(session))
+          throw Object.assign(new Error("Event has confirmed bookings"), { status: 409 });
+      });
+    } finally { await session.endSession(); }
+    return res.json({ message: "Event deleted" });
   }),
 );
 eventsRouter.post(
@@ -147,8 +151,8 @@ eventsRouter.post(
       return res
         .status(400)
         .json({ error: "Seats must be a positive whole number" });
-    const e = await Event.findByIdAndUpdate(
-      req.params.id,
+    const e = await Event.findOneAndUpdate(
+      { _id: req.params.id, deleted: false },
       { $inc: { seatsAvailable: p.data } },
       { new: true },
     );
@@ -171,6 +175,7 @@ eventsRouter.post(
         const e = await Event.findOneAndUpdate(
           {
             _id: req.params.id,
+            deleted: false,
             date: { $gt: new Date() },
             seatsAvailable: { $gte: p.data },
           },
@@ -178,7 +183,7 @@ eventsRouter.post(
           { new: true, session },
         );
         if (!e) {
-          const exists = await Event.exists({ _id: req.params.id }).session(
+          const exists = await Event.exists({ _id: req.params.id, deleted: false }).session(
             session,
           );
           throw Object.assign(
